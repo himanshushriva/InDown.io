@@ -2,6 +2,12 @@ package com.example.indownio
 
 import android.os.Bundle
 import android.util.Log
+import android.view.View
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Button
+import android.widget.EditText
+import android.widget.ProgressBar
 import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -10,7 +16,14 @@ import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
+private const val TAG = "MainActivity"
+
 class MainActivity : AppCompatActivity() {
+
+    lateinit var urlInput: EditText
+    lateinit var btnLaunch: Button
+    lateinit var webView: WebView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -22,16 +35,58 @@ class MainActivity : AppCompatActivity() {
         }
 
 
-        /*val customTabsIntent = CustomTabsIntent.Builder().build()
-        // Explicitly set Chrome as the handler
-        customTabsIntent.intent.setPackage("com.android.chrome")
-        customTabsIntent.launchUrl(this, "https://indown.io/en1".toUri())*/
+        urlInput = findViewById<EditText>(R.id.etLink)
+        btnLaunch = findViewById<Button>(R.id.btnSearch)
+        webView = findViewById<WebView>(R.id.webView)
 
-        CustomTabsIntent.Builder().build().apply {
-            // Explicitly set Chrome as the handler
-            intent.setPackage("com.android.chrome")
-            launchUrl(this@MainActivity, "https://indown.io/en1".toUri())
-            /*this@MainActivity.*/finish()
+        // Enable JavaScript execution
+        webView.settings.javaScriptEnabled = true
+
+        btnLaunch.setOnClickListener {
+
+
+            // The destination website you want to open
+            val targetWebsite = "https://indown.io/en1"
+            webView.webViewClient = setWebViewClient()
+            webView.loadUrl(targetWebsite)
+        }
+    }
+
+    private fun setWebViewClient() : WebViewClient {
+        return object : WebViewClient() {
+            var hasAutomated = false
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+
+                // Stop execution if already fired once
+                if (hasAutomated) return
+
+                val textToPaste = urlInput.text.toString()
+
+                // JavaScript to find elements, fill data, and click
+                // 'link' and 'button.link-area' are the actual HTML IDs of the target site
+                val javaScript = """
+                        (function() {
+                            // 1. Find the input field by its ID
+                            var inputField = document.getElementById('link');
+                            
+                            // 2. Find the button using its unique class name
+                            var submitButton = document.querySelector('button.link-area');
+                            
+                            // 3. Fill and click automatically if both exist
+                            if (inputField && submitButton) {
+                                inputField.value = '$textToPaste';
+                                submitButton.click();
+                            }
+                        })();
+                    """.trimIndent()
+
+                webView.evaluateJavascript(javaScript) {
+                    hasAutomated = true     // Mark as done so next page loads don't loop
+                    webView.visibility = View.VISIBLE
+                }
+            }
         }
     }
 }
