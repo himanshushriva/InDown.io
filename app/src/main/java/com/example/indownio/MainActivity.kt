@@ -72,8 +72,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         onBackPressedDispatcher.addCallback(this) {
-            if (webView.isVisible) {
+            if (webView.isVisible || llProgressBar.isVisible) {
                 webView.visibility = View.GONE
+                llProgressBar.visibility = View.GONE
             } else {
                 isEnabled = false
                 onBackPressedDispatcher.onBackPressed()
