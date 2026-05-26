@@ -9,6 +9,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.activity.addCallback
@@ -27,6 +28,7 @@ class MainActivity : AppCompatActivity() {
     lateinit var btnPaste: Button
     lateinit var btnLaunch: Button
     lateinit var webView: WebView
+    lateinit var llProgressBar: LinearLayout
 
     lateinit var clipboard: ClipboardManager
 
@@ -45,12 +47,15 @@ class MainActivity : AppCompatActivity() {
         btnPaste = findViewById<Button>(R.id.btnPaste)
         btnLaunch = findViewById<Button>(R.id.btnSearch)
         webView = findViewById<WebView>(R.id.webView)
+        llProgressBar = findViewById<LinearLayout>(R.id.llProgressBar)
 
         btnPaste.setOnClickListener {
             pasteFromClipboard()
         }
 
         btnLaunch.setOnClickListener {
+            llProgressBar.visibility = View.VISIBLE
+
             // Enable JavaScript execution
             webView.settings.javaScriptEnabled = true
 
@@ -122,6 +127,7 @@ class MainActivity : AppCompatActivity() {
                 webView.evaluateJavascript(javaScript) {
                     hasAutomated = true     // Mark as done so next page loads don't loop
                     webView.visibility = View.VISIBLE
+                    llProgressBar.visibility = View.GONE
                 }
             }
         }
