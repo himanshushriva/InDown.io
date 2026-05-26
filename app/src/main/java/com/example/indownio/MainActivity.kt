@@ -1,5 +1,7 @@
 package com.example.indownio
 
+import android.content.ClipboardManager
+import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -8,6 +10,7 @@ import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ProgressBar
+import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -20,9 +23,12 @@ private const val TAG = "MainActivity"
 
 class MainActivity : AppCompatActivity() {
 
-    lateinit var urlInput: EditText
+    lateinit var etLink: EditText
+    lateinit var btnPaste: Button
     lateinit var btnLaunch: Button
     lateinit var webView: WebView
+
+    lateinit var clipboard: ClipboardManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,20 +41,46 @@ class MainActivity : AppCompatActivity() {
         }
 
 
-        urlInput = findViewById<EditText>(R.id.etLink)
+        etLink = findViewById<EditText>(R.id.etLink)
+        btnPaste = findViewById<Button>(R.id.btnPaste)
         btnLaunch = findViewById<Button>(R.id.btnSearch)
         webView = findViewById<WebView>(R.id.webView)
 
-        // Enable JavaScript execution
-        webView.settings.javaScriptEnabled = true
+        btnPaste.setOnClickListener {
+            pasteFromClipboard()
+        }
 
         btnLaunch.setOnClickListener {
-
+            // Enable JavaScript execution
+            webView.settings.javaScriptEnabled = true
 
             // The destination website you want to open
             val targetWebsite = "https://indown.io/en1"
+
             webView.webViewClient = setWebViewClient()
             webView.loadUrl(targetWebsite)
+        }
+    }
+
+    private fun pasteFromClipboard() {
+        // Initialize ClipboardManager
+        clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+
+        // 1. Check if clipboard has data
+        if (clipboard.hasPrimaryClip()) {
+            val clipData = clipboard.primaryClip
+
+            // 2. Extract plain text from the first item in the clip
+            val item = clipData?.getItemAt(0)
+            val pasteText = item?.text.toString()
+
+            if (pasteText.isNotEmpty()) {
+                // 3. Set text to EditText
+                etLink.setText(pasteText)
+                Toast.makeText(this, "Link Pasted", Toast.LENGTH_SHORT).show()
+            }
+        } else {
+            Toast.makeText(this, "Clipboard is empty", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -62,7 +94,7 @@ class MainActivity : AppCompatActivity() {
                 // Stop execution if already fired once
                 if (hasAutomated) return
 
-                val textToPaste = urlInput.text.toString()
+                val textToPaste = etLink.text.toString()
 
                 // JavaScript to find elements, fill data, and click
                 // 'link' and 'button.link-area' are the actual HTML IDs of the target site
