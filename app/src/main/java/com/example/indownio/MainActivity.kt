@@ -60,6 +60,11 @@ class MainActivity : AppCompatActivity() {
             webView.webViewClient = setWebViewClient()
             webView.loadUrl(targetWebsite)
         }
+
+        onBackPressedDispatcher.addCallback(this) {
+            webView.visibility = View.GONE
+            isEnabled = false
+        }
     }
 
     private fun pasteFromClipboard() {
