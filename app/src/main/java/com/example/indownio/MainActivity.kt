@@ -1,10 +1,14 @@
 package com.example.indownio
 
+import android.app.DownloadManager
 import android.content.ClipboardManager
 import android.content.Context
+import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
 import android.util.Log
 import android.view.View
+import android.webkit.URLUtil
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
@@ -75,6 +79,9 @@ class MainActivity : AppCompatActivity() {
                 onBackPressedDispatcher.onBackPressed()
             }
         }
+
+        // Set the Download Listener
+        setDownloadListenerForWebView()
     }
 
     private fun pasteFromClipboard() {
@@ -135,6 +142,36 @@ class MainActivity : AppCompatActivity() {
                     llProgressBar.visibility = View.GONE
                 }
             }
+        }
+    }
+
+    private fun setDownloadListenerForWebView() {
+        webView.setDownloadListener { url, userAgent, contentDisposition, mimeType, contentLength ->
+
+            // Create a download request
+            val request = DownloadManager.Request(url.toUri()).apply {
+                setMimeType(mimeType)
+
+                // Extract a clean filename from the URL or content disposition
+                val fileName = URLUtil.guessFileName(url, contentDisposition, mimeType)
+                setTitle(fileName)
+                setDescription("Downloading file from Instagram")
+
+                // Allow scanning by Media Scanner so it appears in the gallery/files app
+                allowScanningByMediaScanner()
+
+                // Show notification when download starts and finishes
+                setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+
+                // Save the file directly into the public Downloads folder
+                setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
+            }
+
+            // Get the system DownloadManager service and enqueue the file
+            val downloadManager = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+            downloadManager.enqueue(request)
+
+            Toast.makeText(this, "Download started...", Toast.LENGTH_SHORT).show()
         }
     }
 }
