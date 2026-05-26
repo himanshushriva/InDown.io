@@ -7,6 +7,20 @@
     android:layout_height="match_parent"
     tools:context=".MainActivity">
 
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="InDown.io \n Instagram Dowloader"
+        android:lineSpacingExtra="22dp"
+        android:gravity="center"
+        android:textSize="22sp"
+        android:fontFamily="serif"
+        app:layout_constraintBottom_toTopOf="@+id/etLink"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <EditText
         android:id="@+id/etLink"
         android:layout_width="match_parent"
